@@ -13,25 +13,36 @@ image or committed to this repo.
 2. On render.com: **New → Blueprint → Connect this repo**. Render reads
    `render.yaml` from the repo root and proposes a `wallet-whisperer` web
    service on the free plan.
-3. Once the service is created (build will start automatically), open
-   **Service → Settings → Secret Files** and add:
-   - **Filename**: `onchainos-session.tar.gz`
-   - **Contents**: paste the gzipped tar of a logged-in onchainos session.
+3. Provide the demo onchainos session. **Two ways**, pick one:
 
-   Create the tarball locally with:
+   **(a) Env var, recommended.** Pasting binary into the Render dashboard's
+   Secret File textarea corrupts it. Base64-encode the tarball instead and
+   store as a regular env var:
 
    ```bash
    tar -czf onchainos-session.tar.gz \
      --exclude='.onchainos/audit.jsonl' \
      --exclude='.onchainos/bin' \
      -C $HOME .onchainos
+   base64 -w0 onchainos-session.tar.gz
    ```
 
-   Use a **dedicated demo account** (don't use a personal onchainos login
-   you also use elsewhere). All public visitors will share this session's
-   1M-call / month free quota.
+   Copy the output. Then on Render: **Service → Settings → Environment →
+   Add Environment Variable**:
+   - Key: `ONCHAINOS_SESSION_B64`
+   - Value: paste the base64 string
+
+   **(b) Secret File, must be UPLOADED via the file button (not pasted).**
+   Same tarball as above. On Render: **Service → Settings → Secret Files →
+   Add Secret File**:
+   - Filename: `onchainos-session.tar.gz`
+   - Click **Upload** (do not paste into the textarea — binary corrupts)
+
+   Use a **dedicated demo account** (not a personal onchainos login you
+   also use elsewhere). All public visitors share this session's 1M-call /
+   month free quota.
 4. Trigger **Manual Deploy → Deploy latest commit** so the entrypoint picks
-   up the new secret.
+   up the new session.
 
 ## Local sanity-check
 
