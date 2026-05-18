@@ -10,6 +10,46 @@ const __dirname = fileURLToPath(new URL('.', import.meta.url));
 const PUBLIC_DIR = join(__dirname, 'public');
 const PORT = Number(process.env.PORT) || 4444;
 
+// —— IP rate limiting ——
+// Default caps are friendly for normal use but block sustained abuse on a
+// public deploy. Override via env when running locally.
+const RATE_LIMITS = {
+  '/api/profile/stream':        Number(process.env.LIMIT_PROFILE_PER_HOUR ?? 6),
+  '/api/mirror-preview/stream': Number(process.env.LIMIT_MIRROR_PER_HOUR  ?? 12),
+};
+const WINDOW_MS = 60 * 60 * 1000;
+const RATE_BUCKETS = new Map(); // key = `${ip}::${path}` → [timestamps]
+
+function getClientIp(req) {
+  const fwd = req.headers['x-forwarded-for'];
+  if (typeof fwd === 'string' && fwd.length) return fwd.split(',')[0].trim();
+  return req.socket?.remoteAddress ?? 'unknown';
+}
+function checkRateLimit(req, pathKey) {
+  const cap = RATE_LIMITS[pathKey];
+  if (!cap || cap <= 0) return { ok: true };
+  const ip = getClientIp(req);
+  const now = Date.now();
+  const key = `${ip}::${pathKey}`;
+  const bucket = (RATE_BUCKETS.get(key) ?? []).filter((t) => now - t < WINDOW_MS);
+  if (bucket.length >= cap) {
+    const resetIn = Math.ceil((WINDOW_MS - (now - bucket[0])) / 1000);
+    return { ok: false, retryAfter: resetIn, limit: cap };
+  }
+  bucket.push(now);
+  RATE_BUCKETS.set(key, bucket);
+  return { ok: true, remaining: cap - bucket.length };
+}
+// Periodically prune empty buckets so the Map doesn't grow forever.
+setInterval(() => {
+  const now = Date.now();
+  for (const [key, ts] of RATE_BUCKETS) {
+    const live = ts.filter((t) => now - t < WINDOW_MS);
+    if (live.length === 0) RATE_BUCKETS.delete(key);
+    else RATE_BUCKETS.set(key, live);
+  }
+}, 5 * 60 * 1000).unref();
+
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8',
@@ -200,6 +240,12 @@ async function streamMirrorPreview(res, address, chain, perTradePct) {
 
 const server = createServer(async (req, res) => {
   if (req.method === 'GET' && req.url.startsWith('/api/profile/stream')) {
+    const rl = checkRateLimit(req, '/api/profile/stream');
+    if (!rl.ok) {
+      res.writeHead(429, { 'Content-Type': 'application/json', 'Retry-After': String(rl.retryAfter) });
+      res.end(JSON.stringify({ error: `Rate limit hit (${rl.limit} profiles per IP per hour). Retry in ${rl.retryAfter}s, or install the CLI for unlimited use.`, code: 'RATE_LIMITED' }));
+      return;
+    }
     const url = new URL(req.url, 'http://x');
     const address = (url.searchParams.get('address') ?? '').trim();
     const chain = (url.searchParams.get('chain') ?? '').trim() || null;
@@ -208,6 +254,12 @@ const server = createServer(async (req, res) => {
     return;
   }
   if (req.method === 'GET' && req.url.startsWith('/api/mirror-preview/stream')) {
+    const rl = checkRateLimit(req, '/api/mirror-preview/stream');
+    if (!rl.ok) {
+      res.writeHead(429, { 'Content-Type': 'application/json', 'Retry-After': String(rl.retryAfter) });
+      res.end(JSON.stringify({ error: `Rate limit hit (${rl.limit} previews per IP per hour). Retry in ${rl.retryAfter}s.`, code: 'RATE_LIMITED' }));
+      return;
+    }
     const url = new URL(req.url, 'http://x');
     const address = (url.searchParams.get('address') ?? '').trim();
     const chain = (url.searchParams.get('chain') ?? '').trim() || detectChain(address);
