@@ -2,7 +2,9 @@
 
 > Reverse-engineer a wallet's trading personality from on-chain history. Narrate its best and worst trades. Mirror its style with explicit per-trade confirmation.
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![Node](https://img.shields.io/badge/node-%E2%89%A518-43853d.svg)](https://nodejs.org) [![OKX OnchainOS](https://img.shields.io/badge/OKX-OnchainOS-2563eb.svg)](https://web3.okx.com/onchainos)
+**Live demo** → **[wallet-whisperer.onrender.com](https://wallet-whisperer.onrender.com)** · Paste any wallet address (try the sample chip on the page) and watch the OKX skills fire in real time.
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![Node](https://img.shields.io/badge/node-%E2%89%A518-43853d.svg)](https://nodejs.org) [![OKX OnchainOS](https://img.shields.io/badge/OKX-OnchainOS-2563eb.svg)](https://web3.okx.com/onchainos) [![Deploy: Render](https://img.shields.io/badge/deploy-Render-46e3b7.svg)](https://wallet-whisperer.onrender.com)
 
 Wallet Whisperer takes any on-chain wallet address and reduces 90 days of DEX activity to a one-screen "trading persona". Style, sizing, sector tilt, behavioural tells, edge metrics, a verdict, and the trades they wish you didn't see. Then it lets you mirror their *in-character* trades on your own wallet — but only after passing every candidate through a security scan, sizing it to your portfolio caps, and waiting for your explicit confirmation.
 
@@ -14,7 +16,7 @@ The same engine powers three surfaces: a web app, a terminal CLI, and an agent s
 
 - [The problem](#the-problem)
 - [What it does](#what-it-does)
-- [Live demo](#live-demo)
+- [Try it now](#try-it-now)
 - [OKX skills used](#okx-skills-used)
 - [Three surfaces, one engine](#three-surfaces-one-engine)
 - [Quick start](#quick-start)
@@ -23,7 +25,6 @@ The same engine powers three surfaces: a web app, a terminal CLI, and an agent s
 - [How mirroring works](#how-mirroring-works)
 - [Project structure](#project-structure)
 - [Development](#development)
-- [Roadmap](#roadmap)
 - [License](#license)
 
 ---
@@ -42,18 +43,15 @@ Copy-trading on-chain is broken. You spot a smart wallet, click "mirror," and yo
 - **Surfaces** each candidate as a confirmation card and waits for the user to type `execute` — no auto-broadcast, ever
 - **Re-profiles** the source wallet every seven days and auto-pauses if the style drifts or the persona score drops below the safety threshold
 
-## Live demo
+## Try it now
 
-```bash
-# Local (requires onchainos login — see Quick start)
-git clone https://github.com/Temitope15/wallet-whisperer
-cd wallet-whisperer/cli && npm install && npm run web
-# Open http://localhost:4444
-```
+| | |
+|---|---|
+| **Hosted web app** | **[wallet-whisperer.onrender.com](https://wallet-whisperer.onrender.com)** — no signup, no wallet connect. Paste any address and watch the OKX skills fire live on the left. |
+| **Demo video** | _Coming shortly — 90-second walkthrough of all three surfaces._ |
+| **Run locally** | `git clone https://github.com/Temitope15/wallet-whisperer && cd wallet-whisperer/cli && npm install && npm run web` then open `http://localhost:4444` |
 
-Public deployment URL coming with the hackathon submission.
-
-A 90-second demo video is in the [hackathon submission](#).
+The hosted version uses a shared dedicated OKX account on the server side, so visitors get the magic 9-second whisper without any onboarding. Per-IP rate limits keep the demo's 1M-call / month free tier comfortable for everyone. For unlimited use, install the CLI (`npm install -g .`) and run it against your own onchainos login.
 
 ## OKX skills used
 
@@ -285,14 +283,6 @@ node --check cli/web/server.js
 ### Tweaking persona heuristics
 
 Edit `cli/lib/persona.js`. The web app and CLI pick up changes immediately. The agent skill follows the spec in `skills/wallet-whisperer/SKILL.md` — keep the two in sync.
-
-## Roadmap
-
-- **Public hosted demo** on Render so non-developers can profile a wallet without any local setup
-- **Backtesting**: "what would mirroring this wallet have returned over the last 90 days?" with per-skipped-trade attribution
-- **Multi-source mirroring**: mirror three smart wallets concurrently with per-source caps
-- **Drift alerts via webhook** when a source's persona score drops or a forbidden tell appears
-- **More chains**: extending beyond Solana + the documented EVM set as OKX OnchainOS adds support
 
 ## License
 
