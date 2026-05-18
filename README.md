@@ -48,7 +48,7 @@ Copy-trading on-chain is broken. You spot a smart wallet, click "mirror," and yo
 | | |
 |---|---|
 | **Hosted web app** | **[wallet-whisperer.onrender.com](https://wallet-whisperer.onrender.com)** — no signup, no wallet connect. Paste any address and watch the OKX skills fire live on the left. |
-| **Demo video** | _Coming shortly — 90-second walkthrough of all three surfaces._ |
+| **Demo video** | **[link](https://www.youtube.com/shorts/OcbDnziLYkE)** |
 | **Run locally** | `git clone https://github.com/Temitope15/wallet-whisperer && cd wallet-whisperer/cli && npm install && npm run web` then open `http://localhost:4444` |
 
 The hosted version uses a shared dedicated OKX account on the server side, so visitors get the magic 9-second whisper without any onboarding. Per-IP rate limits keep the demo's 1M-call / month free tier comfortable for everyone. For unlimited use, install the CLI (`npm install -g .`) and run it against your own onchainos login.
